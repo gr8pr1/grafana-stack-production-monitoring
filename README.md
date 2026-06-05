@@ -73,6 +73,7 @@ See [docs/PIPELINE.md](docs/PIPELINE.md) for data-path details, health checks, a
 | `promtail/` | Log shipping — file tails, JSON parsing, Docker service discovery |
 | `alertmanager/` | Example routing config (`alertmanager.yml.example`) |
 | `docs/` | Architecture and pipeline documentation |
+| `images/` | Dashboard screenshots for README and docs |
 
 ## Quick start
 
@@ -173,9 +174,20 @@ Update `prometheus/prometheus.yml` if your service hostnames differ.
 
 Dashboards are auto-provisioned from `grafana/dashboards/`. Loki is the default datasource; Prometheus panels reference `uid: prometheus`.
 
+| Dashboard | Config | Screenshot |
+|-----------|--------|------------|
+| Default Dashboard | `grafana/dashboards/default-dashboard/default-home.json` | [images/default-dashboard.png](images/default-dashboard.png) |
+| System Overview | `grafana/dashboards/system-overview.json` | [images/system-overview.png](images/system-overview.png) |
+| Application Performance | `grafana/dashboards/application-performance.json` | [images/application-performance.png](images/application-performance.png) |
+| Database & Cache | `grafana/dashboards/database-cache.json` | [images/database-cache.png](images/database-cache.png) |
+| Security & Access | `grafana/dashboards/security-access.json` | [images/security-access.png](images/security-access.png) |
+| Application Logs | `grafana/dashboards/application-logs.json` | [images/application-logs.png](images/application-logs.png) |
+
 ### Default Dashboard (`default-dashboard/default-home.json`)
 
 Home overview with links to detail dashboards.
+
+![Default Dashboard — service health, host resources, API metrics, and security summary](images/default-dashboard.png)
 
 | Panel | Source | Measures |
 |-------|--------|----------|
@@ -193,13 +205,19 @@ Home overview with links to detail dashboards.
 
 Host metrics: uptime, load average, file descriptors, swap, CPU modes, memory and disk utilization, disk I/O, network throughput.
 
+![System Overview — CPU, memory, disk, network, and load metrics](images/system-overview.png)
+
 ### Application Performance (`application-performance.json`)
 
 Request rate, 5xx error rate, p95 latency, in-flight requests, status breakdown, latency percentiles (p50/p95/p99), Node.js heap/RSS, event loop lag.
 
+![Application Performance — HTTP throughput, latency percentiles, and Node.js runtime](images/application-performance.png)
+
 ### Database & Cache (`database-cache.json`)
 
 PostgreSQL active connections, cache hit ratio, transactions/s, deadlocks; Redis memory, keyspace hit ratio, commands/s, evictions. Set `datname` in panel queries to match your database name.
+
+![Database & Cache — PostgreSQL connections and Redis memory / hit rates](images/database-cache.png)
 
 ### Security & Access (`security-access.json`)
 
@@ -212,9 +230,13 @@ PostgreSQL active connections, cache hit ratio, transactions/s, deadlocks; Redis
 | Rate Limit Events | Loki | Rate-limiter hits from app logs |
 | Active Sessions Estimate | Derived | Approximate concurrent sessions |
 
+![Security & Access — login attempts, HTTP 401/403, and rate-limit events](images/security-access.png)
+
 ### Application Logs (`application-logs.json`)
 
 Structured log browser (timestamp, level, service, type, message, correlation ID), error rate over time, auth event timeline, top error messages, nginx HTTP status distribution, request latency from completion log lines.
+
+![Application Logs — structured log stream, error trends, and HTTP status breakdown](images/application-logs.png)
 
 ## Prometheus alerts
 
