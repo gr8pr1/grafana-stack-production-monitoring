@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Generated from alertmanager.yml.example at deploy time — may contain secrets
+alertmanager/alertmanager.yml

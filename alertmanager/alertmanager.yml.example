@@ -1,0 +1,59 @@
+# Example Alertmanager routing — wire TELEGRAM_* (or other receivers) via env at deploy time.
+# In Docker Compose, this is often embedded as a Compose config with ${TELEGRAM_BOT_TOKEN} interpolation.
+
+global:
+  resolve_timeout: 5m
+
+route:
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 12h
+  receiver: 'default-notifications'
+
+  routes:
+    - match:
+        severity: critical
+      receiver: 'critical-notifications'
+      repeat_interval: 4h
+
+    - match:
+        severity: warning
+      receiver: 'warning-notifications'
+      repeat_interval: 12h
+
+receivers:
+  - name: 'default-notifications'
+    telegram_configs:
+      - send_resolved: true
+        bot_token: "${TELEGRAM_BOT_TOKEN}"
+        chat_id: ${TELEGRAM_CHAT_ID}
+        parse_mode: HTML
+
+  - name: 'critical-notifications'
+    telegram_configs:
+      - send_resolved: true
+        bot_token: "${TELEGRAM_BOT_TOKEN}"
+        chat_id: ${TELEGRAM_CHAT_ID}
+        parse_mode: HTML
+        message: |-
+          <b>CRITICAL</b> — {{ .GroupLabels.alertname }}
+          {{ range .Alerts }}<pre>{{ .Annotations.summary }}
+          {{ .Annotations.description }}</pre>{{ end }}
+
+  - name: 'warning-notifications'
+    telegram_configs:
+      - send_resolved: true
+        bot_token: "${TELEGRAM_BOT_TOKEN}"
+        chat_id: ${TELEGRAM_CHAT_ID}
+        parse_mode: HTML
+        message: |-
+          <b>WARNING</b> — {{ .GroupLabels.alertname }}
+          {{ range .Alerts }}<pre>{{ .Annotations.summary }}</pre>{{ end }}
+
+inhibit_rules:
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname', 'instance']

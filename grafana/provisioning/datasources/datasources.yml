@@ -1,0 +1,31 @@
+apiVersion: 1
+
+# Ensure file-defined UIDs apply even if the SQLite DB had different UIDs for the same names.
+deleteDatasources:
+  - name: Prometheus
+    orgId: 1
+  - name: Loki
+    orgId: 1
+
+datasources:
+  - name: Prometheus
+    orgId: 1
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: false
+    editable: true
+    jsonData:
+      timeInterval: 15s
+
+  - name: Loki
+    orgId: 1
+    uid: P8E80F9AEF21F6940
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    isDefault: true
+    editable: true
+    jsonData:
+      maxLines: 1000

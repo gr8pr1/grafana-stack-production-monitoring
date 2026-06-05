@@ -1,0 +1,433 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Failed login attempts (by window)",
+      "description": "Count of LOGIN_FAILED security events in each rolling window ending now.",
+      "type": "table",
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"security\"} |~ \"LOGIN_FAILED|AUTH_FAILED\" [10m]))",
+          "refId": "A",
+          "instant": true,
+          "legendFormat": "10 minutes"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"security\"} |~ \"LOGIN_FAILED|AUTH_FAILED\" [1h]))",
+          "refId": "B",
+          "instant": true,
+          "legendFormat": "1 hour"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"security\"} |~ \"LOGIN_FAILED|AUTH_FAILED\" [10h]))",
+          "refId": "C",
+          "instant": true,
+          "legendFormat": "10 hours"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"security\"} |~ \"LOGIN_FAILED|AUTH_FAILED\" [24h]))",
+          "refId": "D",
+          "instant": true,
+          "legendFormat": "24 hours"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "align": "auto", "inspect": false },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": []
+      },
+      "transformations": [
+        { "id": "merge", "options": {} },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time": false },
+            "indexByName": {},
+            "renameByName": {
+              "Value #A": "10 minutes",
+              "Value #B": "1 hour",
+              "Value #C": "10 hours",
+              "Value #D": "24 hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Successful logins (by window)",
+      "description": "Count of LOGIN_SUCCESS auth events in each rolling window ending now.",
+      "type": "table",
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 5 },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"auth\"} |= \"LOGIN_SUCCESS\" [10m]))",
+          "refId": "A",
+          "instant": true,
+          "legendFormat": "10 minutes"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"auth\"} |= \"LOGIN_SUCCESS\" [1h]))",
+          "refId": "B",
+          "instant": true,
+          "legendFormat": "1 hour"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"auth\"} |= \"LOGIN_SUCCESS\" [10h]))",
+          "refId": "C",
+          "instant": true,
+          "legendFormat": "10 hours"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"auth\"} |= \"LOGIN_SUCCESS\" [24h]))",
+          "refId": "D",
+          "instant": true,
+          "legendFormat": "24 hours"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "align": "auto", "inspect": false },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": []
+      },
+      "transformations": [
+        { "id": "merge", "options": {} },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {},
+            "renameByName": {
+              "Value #A": "10 minutes",
+              "Value #B": "1 hour",
+              "Value #C": "10 hours",
+              "Value #D": "24 hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Failed / successful login ratio (by window)",
+      "description": "failed_count / success_count for the same rolling window. High values mean more failures per success; +Inf if there were no successes in that window.",
+      "type": "table",
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 10 },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"security\"} |~ \"LOGIN_FAILED|AUTH_FAILED\" [10m])) / sum(count_over_time({job=\"backend\", type=\"auth\"} |= \"LOGIN_SUCCESS\" [10m]))",
+          "refId": "A",
+          "instant": true,
+          "legendFormat": "10 minutes"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"security\"} |~ \"LOGIN_FAILED|AUTH_FAILED\" [1h])) / sum(count_over_time({job=\"backend\", type=\"auth\"} |= \"LOGIN_SUCCESS\" [1h]))",
+          "refId": "B",
+          "instant": true,
+          "legendFormat": "1 hour"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"security\"} |~ \"LOGIN_FAILED|AUTH_FAILED\" [10h])) / sum(count_over_time({job=\"backend\", type=\"auth\"} |= \"LOGIN_SUCCESS\" [10h]))",
+          "refId": "C",
+          "instant": true,
+          "legendFormat": "10 hours"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"security\"} |~ \"LOGIN_FAILED|AUTH_FAILED\" [24h])) / sum(count_over_time({job=\"backend\", type=\"auth\"} |= \"LOGIN_SUCCESS\" [24h]))",
+          "refId": "D",
+          "instant": true,
+          "legendFormat": "24 hours"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "align": "auto", "inspect": false },
+          "unit": "short",
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": []
+      },
+      "transformations": [
+        { "id": "merge", "options": {} },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {},
+            "renameByName": {
+              "Value #A": "10 minutes",
+              "Value #B": "1 hour",
+              "Value #C": "10 hours",
+              "Value #D": "24 hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Failed logins by IP",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 15 },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "topk(20, sum by (ip) (count_over_time({job=\"backend\", type=\"security\"} |~ \"LOGIN_FAILED|AUTH_FAILED\" | json | ip != \"\" [$__range])))",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short" },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "ip" },
+            "properties": [{ "id": "custom.width", "value": 200 }]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [{ "displayName": "Value", "desc": true }]
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": { "sort": [{ "field": "Value", "desc": true }] }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "403 Forbidden Responses",
+      "description": "API 403 responses from backend Prometheus metrics (scraped every 15s). History is stored server-side; gaps mean no 403s in that interval, not that Grafana was closed.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 23 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum(increase(http_requests_total{status=\"403\"}[$__interval]))",
+          "legendFormat": "403 Forbidden",
+          "refId": "A",
+          "interval": "1m"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "orange" },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 30,
+            "lineWidth": 1,
+            "pointSize": 5,
+            "stacking": { "mode": "none" },
+            "spanNulls": false
+          },
+          "unit": "short",
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      }
+    },
+    {
+      "id": 6,
+      "title": "401 Unauthorized Responses",
+      "description": "API 401 responses from backend Prometheus metrics (scraped every 15s). History is stored server-side; gaps mean no 401s in that interval, not that Grafana was closed.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 23 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum(increase(http_requests_total{status=\"401\"}[$__interval]))",
+          "legendFormat": "401 Unauthorized",
+          "refId": "A",
+          "interval": "1m"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "yellow" },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 30,
+            "lineWidth": 1,
+            "pointSize": 5,
+            "stacking": { "mode": "none" },
+            "spanNulls": false
+          },
+          "unit": "short",
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Rate Limit Events",
+      "description": "Rate-limit hits from backend logs and nginx 429 access lines. Log-based series omit intervals with zero events.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 31 },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\"} |= \"rate_limit\" [$__interval]))",
+          "legendFormat": "Backend Rate Limits",
+          "refId": "A",
+          "interval": "1m"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"nginx\", type=\"access\", component=~\"$nginx_comp\", status=\"429\"}[$__interval]))",
+          "legendFormat": "Nginx 429",
+          "refId": "B",
+          "interval": "1m"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 30,
+            "lineWidth": 1,
+            "pointSize": 5,
+            "stacking": { "mode": "normal" }
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Backend Rate Limits" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "purple" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Nginx 429" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Active Sessions Estimate",
+      "description": "Cumulative logins minus logouts over the selected time range. Provides a rough estimate of active sessions.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 39 },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "sum(count_over_time({job=\"backend\", type=\"auth\"} |= \"LOGIN_SUCCESS\" [$__range])) - sum(count_over_time({job=\"backend\", type=\"auth\"} |= \"LOGOUT\" [$__range]))",
+          "legendFormat": "Estimated Active Sessions",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "green" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "lineWidth": 2,
+            "pointSize": 5,
+            "stacking": { "mode": "none" }
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      }
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["security", "access", "observability"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "text": "All", "value": ".*" },
+        "description": "Nginx edge vs SPA container",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Nginx component",
+        "name": "nginx_comp",
+        "options": [
+          { "selected": true, "text": "All", "value": ".*" },
+          { "selected": false, "text": "edge", "value": "edge" },
+          { "selected": false, "text": "frontend", "value": "frontend" }
+        ],
+        "query": "",
+        "type": "custom"
+      }
+    ]
+  },
+  "time": { "from": "now-24h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Security & Access",
+  "uid": "security-access",
+  "version": 3
+}
